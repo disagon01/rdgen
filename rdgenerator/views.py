@@ -423,7 +423,7 @@ def generate_custom_client(params, full_url):
     }
     new_github_run = GithubRun(
         uuid=myuuid,
-        status="Starting generator...please wait"
+        status="正在启动生成流程，请稍候…"
     )
     try:
         response = requests.post(url, json=data, headers=headers)
@@ -510,7 +510,7 @@ def generator_view(request):
                 return render(request, 'waiting.html', {
                     'filename': result['filename'],
                     'uuid': result['uuid'],
-                    'status': "Starting generator...please wait",
+                    'status': "正在启动生成流程，请稍候…",
                     'platform': result['platform'],
                     'log_url': result['log_url']
                 })
@@ -641,7 +641,7 @@ def get_png(request):
 def create_github_run(myuuid):
     new_github_run = GithubRun(
         uuid=myuuid,
-        status="Starting generator...please wait"
+        status="正在启动生成流程，请稍候…"
     )
     new_github_run.save()
 
@@ -767,7 +767,7 @@ def cleanup_secrets(request):
     my_uuid = data.get('uuid')
     
     if not my_uuid:
-        return HttpResponse("Missing UUID", status=400)
+        return HttpResponse("缺少 UUID", status=400)
 
     # 1. Find the files in your temp directory matching the UUID
     temp_dir = os.path.join('temp_zips')
@@ -782,7 +782,7 @@ def cleanup_secrets(request):
             except OSError as e:
                 logger.warning(f"Error deleting file: {e}")
 
-    return HttpResponse("Cleanup successful", status=200)
+    return HttpResponse("清理完成", status=200)
 
 def get_zip(request):
     filename = request.GET['filename']
