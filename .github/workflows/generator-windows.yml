@@ -406,12 +406,15 @@ jobs:
         with:
           version: ${{ env.LLVM_VERSION }}
 
-      - name: Install flutter
-        uses: subosito/flutter-action@v2.12.0 #https://github.com/subosito/flutter-action/issues/277
-        with:
-          channel: "stable"
-          flutter-version: ${{ env.FLUTTER_VERSION }}
-
+      - name: Install Flutter (Windows)
+        shell: pwsh
+        run: |
+           $v = "${{ env.FLUTTER_VERSION }}" -replace '^v'
+           $url = "https://storage.googleapis.com/flutter_infra_release/releases/stable/windows/flutter_windows_${v}-stable.zip"
+           curl.exe -L --retry 5 -o flutter.zip $url
+           Expand-Archive -Path flutter.zip -DestinationPath C:\flutter -Force
+           "C:\flutter\flutter\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+        
       # https://github.com/flutter/flutter/issues/155685
       - name: Replace engine with rustdesk custom flutter engine
         run: |
@@ -483,8 +486,8 @@ jobs:
           path: C:\vcpkg\installed
           key: vcpkg-windows-${{ env.VCPKG_COMMIT_ID }}-${{ matrix.job.vcpkg-triplet }}
           
-      - name: magick stuff
-        if: ${{ env.iconlink_url != 'false' }}
+       - name: magick stuff
+         if: ${{ env.iconlink_url != 'false' }}
         uses: nick-fields/retry@v4
         with:
           timeout_minutes: 5
